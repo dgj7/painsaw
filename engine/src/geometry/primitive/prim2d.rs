@@ -2,7 +2,7 @@ use crate::geometry::primitive::face::PolygonFace;
 use crate::geometry::primitive::mode::PolygonMode;
 use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::PrimitiveType;
-use crate::graphics::color::Color;
+use crate::support::color::Color;
 use crate::support::logger::log;
 use crate::support::logger::log_level::LogLevel;
 

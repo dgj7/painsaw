@@ -6,14 +6,14 @@ use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::PrimitiveType;
 use crate::geometry::primitive::v3d::Vertex3D;
 use crate::geometry::rect::Rectangle2D;
-use crate::graphics::color::Color;
+use crate::support::color::Color;
 use crate::graphics::storage::g2d::Graph2D;
 use crate::graphics::storage::g2d::m2d::Model2D;
 use crate::graphics::storage::g3d::Graph3D;
 use crate::graphics::storage::ui::UIManager;
 use crate::graphics::storage::ui::view::attrib::assembled::Assembled;
 use crate::graphics::storage::ui::view::qt::QuadTree;
-use crate::graphics::texture::Texture2DBuilder;
+use crate::support::texture::TextureBuilder;
 use crate::support::id::{next_id, Identifier};
 use crate::support::logger::log;
 use crate::support::logger::log_level::LogLevel;
@@ -80,7 +80,7 @@ impl Assembled for Widget {
 
             /* add text to the button */
             model.textures
-                .push(Texture2DBuilder::new()
+                .push(TextureBuilder::new()
                     .with_location(Vertex3D {
                         x: rectangle.origin.x + 10.0,
                         y: rectangle.origin.y + (height / 2.0) - (scaled_text_height / 2.0),

@@ -3,7 +3,7 @@
 //!
 
 use engine::geometry::primitive::v3d::Vertex3D;
-use engine::graphics::color::Color;
+use engine::support::color::Color;
 use engine::support::asset::{Asset3D, Asset3DLoader, Material, Mesh3D, MeshVertex3D};
 use engine::support::asset::wobj::WObj;
 

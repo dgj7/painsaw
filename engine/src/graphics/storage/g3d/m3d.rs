@@ -1,5 +1,5 @@
 use crate::geometry::primitive::prim3d::Primitive3D;
-use crate::graphics::texture::Texture;
+use crate::support::texture::Texture;
 
 pub struct Model3D {
     pub primitives: Vec<Primitive3D>,

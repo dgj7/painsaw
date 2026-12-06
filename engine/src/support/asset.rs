@@ -11,8 +11,8 @@ use std::io::{BufRead, BufReader, Cursor, Seek};
 use std::path::Path;
 use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::v3d::Vertex3D;
-use crate::graphics::color::Color;
-use crate::graphics::texture::Texture;
+use crate::support::color::Color;
+use crate::support::texture::Texture;
 
 pub struct Asset3D {
     /* identify the asset so that it's reusable */

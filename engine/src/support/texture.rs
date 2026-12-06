@@ -5,17 +5,22 @@ use crate::geometry::primitive::v3d::Vertex3D;
 use crate::support::image::RawImage;
 
 pub struct Texture {
-    pub initialized: bool,
+    /* identity */
     pub id: u32,
+    
+    /* state */
+    pub initialized: bool,
+    
+    /* image data */
     pub image: RawImage,
-
+    pub replacement: Option<RawImage>,
+    
+    // todo: these can possibly be removed?
     pub location: Vertex3D,
     pub scale: f32,
-
-    pub replacement: Option<RawImage>,
 }
 
-pub struct Texture2DBuilder {
+pub struct TextureBuilder {
     the_image: Option<RawImage>,
     the_location: Option<Vertex3D>,
     the_scale: Option<f32>,
@@ -41,9 +46,9 @@ impl Texture {
     }
 }
 
-impl Texture2DBuilder {
-    pub fn new() -> Texture2DBuilder {
-        Texture2DBuilder {
+impl TextureBuilder {
+    pub fn new() -> TextureBuilder {
+        TextureBuilder {
             the_image: None,
             the_location: None,
             the_scale: None,

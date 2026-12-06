@@ -11,3 +11,5 @@ pub mod text;
 pub mod timing;
 pub mod id;
 pub mod asset;
+pub mod texture;
+pub mod color;

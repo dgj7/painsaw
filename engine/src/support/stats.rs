@@ -1,9 +1,9 @@
 use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::v3d::Vertex3D;
 use crate::geometry::rect::Rectangle2D;
-use crate::graphics::color::Color;
+use crate::support::color::Color;
 use crate::graphics::storage::g2d::m2d::{Model2D, Model2DBuilder};
-use crate::graphics::texture::Texture2DBuilder;
+use crate::support::texture::TextureBuilder;
 use crate::support::image::RawImage;
 use crate::support::text::{text_2d_image, TextConfig, Typeface};
 
@@ -29,7 +29,7 @@ pub(crate) fn create_vertex2d_model(
 ) -> Model2D {
     Model2DBuilder::new()
         .with_texture(
-            Texture2DBuilder::new()
+            TextureBuilder::new()
                 .with_location(Vertex3D { x, y, z: 0.0 })
                 .with_image(create_vertex2d_text(config, label, pt).unwrap())
                 .build(),
@@ -56,7 +56,7 @@ pub(crate) fn create_vertex3d_model(
 ) -> Model2D {
     Model2DBuilder::new()
         .with_texture(
-            Texture2DBuilder::new()
+            TextureBuilder::new()
                 .with_location(Vertex3D { x, y, z: 0.0 })
                 .with_image(create_vertex3d_text(config, label, &target).unwrap())
                 .build(),
@@ -86,7 +86,7 @@ pub(crate) fn create_f32_model(
 ) -> Model2D {
     Model2DBuilder::new()
         .with_texture(
-            Texture2DBuilder::new()
+            TextureBuilder::new()
                 .with_location(Vertex3D { x, y, z: 0.0 })
                 .with_image(create_f32_text(config, label, value).unwrap())
                 .build(),
@@ -109,7 +109,7 @@ pub(crate) fn create_rect2d_model(
 ) -> Model2D {
     Model2DBuilder::new()
         .with_texture(
-            Texture2DBuilder::new()
+            TextureBuilder::new()
                 .with_location(Vertex3D { x, y, z: 0.0 })
                 .with_image(create_rect2d_text(config, label, &rect).unwrap())
                 .build(),

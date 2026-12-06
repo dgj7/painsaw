@@ -16,10 +16,8 @@ use storage::Models;
 use subsystem::RendererInfo;
 
 pub mod camera;
-pub mod color;
 pub mod storage;
 pub mod subsystem;
-pub mod texture;
 
 ///
 /// Graphics rendering intermediary.

@@ -6,7 +6,7 @@ use crate::geometry::primitive::prim2d::Primitive2DBuilder;
 use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::PrimitiveType;
 use crate::geometry::rect::Rectangle2D;
-use crate::graphics::color::Color;
+use crate::support::color::Color;
 use crate::graphics::storage::g2d::m2d::Model2D;
 use crate::graphics::storage::ui::view::qt::QuadTree;
 use crate::input::screen::ScreenState;

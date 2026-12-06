@@ -2,7 +2,7 @@ use crate::config::EngineConfig;
 use crate::geometry::primitive::v3d::Vertex3D;
 use crate::graphics::storage::g2d::Graph2D;
 use crate::graphics::storage::g2d::m2d::{Model2D, Model2DBuilder};
-use crate::graphics::texture::Texture2DBuilder;
+use crate::support::texture::TextureBuilder;
 use crate::support::image::RawImage;
 use crate::support::stats::{TC, X_POS};
 use crate::support::text::{text_2d_image, TextConfig};
@@ -36,7 +36,7 @@ fn create_text(config: TextConfig, fps: u32, avg: u32, max: u32) -> RawImage {
 fn create_model(config: TextConfig, fps: u32, avg: u32, max: u32) -> Model2D {
     Model2DBuilder::new()
         .with_texture(
-            Texture2DBuilder::new()
+            TextureBuilder::new()
                 .with_location(Vertex3D {
                     x: X_POS,
                     y: 5.0,
