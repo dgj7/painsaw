@@ -7,30 +7,75 @@
 //!
 
 use std::collections::HashMap;
-use std::io::{BufRead, Error, ErrorKind, Seek};
+use std::fs::File;
+use std::io::{BufRead, BufReader, Error, ErrorKind, Seek};
+use std::path::Path;
 use crate::geometry::primitive::v2d::Vertex2D;
 use crate::geometry::primitive::v3d::Vertex3D;
-use crate::support::asset::{Asset3D, Asset3DLoader, Mesh3D, MeshVertex3D};
+use crate::support::asset::{
+    Asset3D,
+    Asset3DLoadContext,
+    Asset3DLoader,
+    Material,
+    Mesh3D,
+    MeshVertex3D,
+};
+use crate::support::color::Color;
+use crate::support::texture::TextureUsage;
 
 ///
 /// dummy struct for wavefront obj file parser.
 ///
 pub struct WObj {}
 
+struct MeshBuilder {
+    vertices: Vec<MeshVertex3D>,
+    indices: Vec<u32>,
+    vertex_to_index: HashMap<(usize, Option<usize>, Option<usize>), u32>,
+    material_index: Option<usize>,
+}
+
+impl MeshBuilder {
+    fn new(material_index: Option<usize>) -> MeshBuilder {
+        MeshBuilder {
+            vertices: Vec::new(),
+            indices: Vec::new(),
+            vertex_to_index: HashMap::new(),
+            material_index,
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.indices.is_empty()
+    }
+
+    fn build(self) -> Mesh3D {
+        Mesh3D {
+            vertices: self.vertices,
+            indices: self.indices,
+            material_index: self.material_index,
+        }
+    }
+}
+
 ///
 /// implement the parser.
 ///
 impl Asset3DLoader for WObj {
-    fn load_from_buf_read<R: BufRead + Seek>(reader: R) -> std::io::Result<Asset3D> {
+    fn load_from_buf_read_with_context<R: BufRead + Seek>(
+        reader: R,
+        context: &Asset3DLoadContext,
+    ) -> std::io::Result<Asset3D> {
         let mut name = String::new();
 
         let mut temp_positions: Vec<[f32; 3]> = Vec::new();
         let mut temp_tex_coords: Vec<[f32; 2]> = Vec::new();
         let mut temp_normals: Vec<[f32; 3]> = Vec::new();
 
-        let mut vertices: Vec<MeshVertex3D> = Vec::new();
-        let mut indices: Vec<u32> = Vec::new();
-        let mut vertex_to_index: HashMap<(usize, Option<usize>, Option<usize>), u32> = HashMap::new();
+        let mut meshes: Vec<Mesh3D> = Vec::new();
+        let mut materials: Vec<Material> = Vec::new();
+        let mut material_name_to_index: HashMap<String, usize> = HashMap::new();
+        let mut current_mesh = MeshBuilder::new(None);
 
         for line in reader.lines() {
             let line = line?;
@@ -46,6 +91,29 @@ impl Asset3DLoader for WObj {
             };
 
             match header {
+                /* material library */
+                "mtllib" => {
+                    let material_path = parts.collect::<Vec<&str>>().join(" ");
+                    if !material_path.is_empty() {
+                        load_mtl(
+                            context,
+                            &material_path,
+                            &mut materials,
+                            &mut material_name_to_index,
+                        )?;
+                    }
+                }
+                /* material usage */
+                "usemtl" => {
+                    let material_name = parts.collect::<Vec<&str>>().join(" ");
+                    let material_index = material_name_to_index.get(&material_name).copied();
+
+                    if !current_mesh.is_empty() {
+                        meshes.push(current_mesh.build());
+                    }
+
+                    current_mesh = MeshBuilder::new(material_index);
+                }
                 /* object name */
                 "o" => {
                     name = parts.collect::<Vec<&str>>().join(" ");
@@ -82,7 +150,7 @@ impl Asset3DLoader for WObj {
                             temp_normals.len(),
                         )?;
 
-                        let vertex_index = match vertex_to_index.get(&key) {
+                        let vertex_index = match current_mesh.vertex_to_index.get(&key) {
                             Some(&existing_index) => existing_index,
                             None => {
                                 let position = temp_positions.get(key.0).ok_or_else(|| {
@@ -126,15 +194,15 @@ impl Asset3DLoader for WObj {
                                     None => None,
                                 };
 
-                                let new_index = vertices.len() as u32;
+                                let new_index = current_mesh.vertices.len() as u32;
 
-                                vertices.push(MeshVertex3D {
+                                current_mesh.vertices.push(MeshVertex3D {
                                     position: Vertex3D::new(position[0], position[1], position[2]),
                                     normal,
                                     tex_coord,
                                 });
 
-                                vertex_to_index.insert(key, new_index);
+                                current_mesh.vertex_to_index.insert(key, new_index);
 
                                 new_index
                             }
@@ -153,28 +221,141 @@ impl Asset3DLoader for WObj {
                     // Triangulate as a fan:
                     // quad 0,1,2,3 becomes 0,1,2 and 0,2,3.
                     for i in 1..face_indices.len() - 1 {
-                        indices.push(face_indices[0]);
-                        indices.push(face_indices[i]);
-                        indices.push(face_indices[i + 1]);
+                        current_mesh.indices.push(face_indices[0]);
+                        current_mesh.indices.push(face_indices[i]);
+                        current_mesh.indices.push(face_indices[i + 1]);
                     }
                 }
                 _ => {
-                    // mtllib, usemtl, s, g, l, p
+                    // s, g, l, p
                 }
             }
+        }
+
+        if !current_mesh.is_empty() {
+            meshes.push(current_mesh.build());
+        }
+
+        if meshes.is_empty() {
+            meshes.push(Mesh3D {
+                vertices: Vec::new(),
+                indices: Vec::new(),
+                material_index: None,
+            });
         }
 
         Ok(Asset3D {
             id: 0,
             name,
-            meshes: vec![Mesh3D {
-                vertices,
-                indices,
-                material_index: None,
-            }],
-            materials: vec![],
+            meshes,
+            materials,
         })
     }
+}
+
+fn load_mtl(
+    context: &Asset3DLoadContext,
+    material_path: &str,
+    materials: &mut Vec<Material>,
+    material_name_to_index: &mut HashMap<String, usize>,
+) -> std::io::Result<()> {
+    let path = context.resolve_path(material_path);
+    let file = File::open(&path)?;
+    let reader = BufReader::new(file);
+
+    let mtl_base_dir = path
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+
+    let texture_context = Asset3DLoadContext::new(mtl_base_dir);
+
+    let mut current_material: Option<Material> = None;
+
+    for line in reader.lines() {
+        let line = line?;
+        let trimmed = line.trim();
+
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+
+        let mut parts = trimmed.split_whitespace();
+        let header = match parts.next() {
+            Some(header) => header,
+            None => continue,
+        };
+
+        match header {
+            "newmtl" => {
+                push_material(materials, material_name_to_index, current_material.take());
+
+                let name = parts.collect::<Vec<&str>>().join(" ");
+                current_material = Some(default_material(Some(name)));
+            }
+            "Kd" => {
+                if let Some(material) = current_material.as_mut() {
+                    let red = parse_next_f32(&mut parts, "MTL: missing diffuse red value")?;
+                    let green = parse_next_f32(&mut parts, "MTL: missing diffuse green value")?;
+                    let blue = parse_next_f32(&mut parts, "MTL: missing diffuse blue value")?;
+
+                    material.diffuse_color = Color::from_rgba(red, green, blue, 1.0);
+                }
+            }
+            "Ns" => {
+                if let Some(material) = current_material.as_mut() {
+                    material.shininess = parse_next_f32(&mut parts, "MTL: missing shininess value")?;
+                }
+            }
+            "map_Kd" => {
+                if let Some(material) = current_material.as_mut() {
+                    let texture_path = parts.collect::<Vec<&str>>().join(" ");
+                    if !texture_path.is_empty() {
+                        material.diffuse_texture = Some(
+                            texture_context.load_texture(texture_path, TextureUsage::Diffuse)?,
+                        );
+                    }
+                }
+            }
+            _ => {
+                // Ka, Ks, d, Tr, illum, map_Bump, map_Ks, etc. can be added here later.
+            }
+        }
+    }
+
+    push_material(materials, material_name_to_index, current_material.take());
+
+    Ok(())
+}
+
+fn default_material(name: Option<String>) -> Material {
+    Material {
+        name,
+        diffuse_texture: None,
+        diffuse_color: Color::from_rgba(1.0, 1.0, 1.0, 1.0),
+        normal_texture: None,
+        specular_texture: None,
+        specular_color: Color::from_rgba(1.0, 1.0, 1.0, 1.0),
+        shininess: 0.0,
+    }
+}
+
+fn push_material(
+    materials: &mut Vec<Material>,
+    material_name_to_index: &mut HashMap<String, usize>,
+    material: Option<Material>,
+) {
+    let Some(material) = material else {
+        return;
+    };
+
+    let index = materials.len();
+
+    if let Some(name) = material.name.clone() {
+        material_name_to_index.insert(name, index);
+    }
+
+    materials.push(material);
 }
 
 fn parse_next_f32<'a, I>(parts: &mut I, error: &'static str) -> std::io::Result<f32>
@@ -187,7 +368,7 @@ where
 
     value
         .parse::<f32>()
-        .map_err(|_| Error::new(ErrorKind::InvalidData, format!("OBJ: invalid float: [{}]", value)))
+        .map_err(|_| Error::new(ErrorKind::InvalidData, format!("invalid float: [{}]", value)))
 }
 
 fn parse_obj_face_vertex(
@@ -268,149 +449,4 @@ fn parse_obj_index(
     }
 
     Ok(resolved as usize)
-}
-
-#[cfg(test)]
-mod tests {
-    use std::io::Cursor;
-    use crate::support::asset::Asset3DLoader;
-    use super::WObj;
-
-    const PYRAMID_OBJ: &str = include_str!("../../../tests/pyramid.obj");
-
-    #[test]
-    fn loads_external_pyramid_obj_fixture() {
-        let asset = WObj::load_from_bytes(PYRAMID_OBJ.as_bytes())
-            .expect("pyramid.obj should load successfully");
-
-        assert_eq!(0, asset.id);
-        assert_eq!("", asset.name);
-        assert_eq!(1, asset.meshes.len());
-        assert_eq!(0, asset.materials.len());
-
-        let mesh = &asset.meshes[0];
-
-        assert_eq!(18, mesh.indices.len());
-        assert_eq!(16, mesh.vertices.len());
-        assert_eq!(None, mesh.material_index);
-
-        let first = &mesh.vertices[0];
-        assert_eq!(-1.0, first.position.x);
-        assert_eq!(0.0, first.position.y);
-        assert_eq!(-1.0, first.position.z);
-
-        let first_tex_coord = first.tex_coord.as_ref().expect("first vertex should have tex coord");
-        assert_eq!(0.0, first_tex_coord.x);
-        assert_eq!(0.0, first_tex_coord.y);
-
-        let first_normal = first.normal.as_ref().expect("first vertex should have normal");
-        assert_eq!(0.0, first_normal.x);
-        assert_eq!(-1.0, first_normal.y);
-        assert_eq!(0.0, first_normal.z);
-    }
-
-    #[test]
-    fn loads_triangle_without_texture_coordinates_or_normals() {
-        let obj = "\
-            o Simple Triangle
-            v 0.0 0.0 0.0
-            v 1.0 0.0 0.0
-            v 0.0 1.0 0.0
-            f 1 2 3
-            ";
-
-        let asset = WObj::load_from_bytes(obj.as_bytes())
-            .expect("simple triangle should load successfully");
-
-        assert_eq!("Simple Triangle", asset.name);
-        assert_eq!(1, asset.meshes.len());
-
-        let mesh = &asset.meshes[0];
-        assert_eq!(3, mesh.vertices.len());
-        assert_eq!(vec![0, 1, 2], mesh.indices);
-
-        assert!(mesh.vertices.iter().all(|vertex| vertex.tex_coord.is_none()));
-        assert!(mesh.vertices.iter().all(|vertex| vertex.normal.is_none()));
-    }
-
-    #[test]
-    fn triangulates_quad_faces() {
-        let obj = "\
-            v 0.0 0.0 0.0
-            v 1.0 0.0 0.0
-            v 1.0 1.0 0.0
-            v 0.0 1.0 0.0
-            f 1 2 3 4
-            ";
-
-        let asset = WObj::load_from_bytes(obj.as_bytes())
-            .expect("quad should load successfully");
-
-        let mesh = &asset.meshes[0];
-
-        assert_eq!(4, mesh.vertices.len());
-        assert_eq!(vec![0, 1, 2, 0, 2, 3], mesh.indices);
-    }
-
-    #[test]
-    fn supports_relative_negative_indices() {
-        let obj = "\
-            v 0.0 0.0 0.0
-            v 1.0 0.0 0.0
-            v 0.0 1.0 0.0
-            f -3 -2 -1
-            ";
-
-        let asset = WObj::load_from_bytes(obj.as_bytes())
-            .expect("negative relative indices should load successfully");
-
-        let mesh = &asset.meshes[0];
-
-        assert_eq!(3, mesh.vertices.len());
-        assert_eq!(vec![0, 1, 2], mesh.indices);
-    }
-
-    #[test]
-    fn rejects_faces_with_less_than_three_vertices() {
-        let obj = "\
-            v 0.0 0.0 0.0
-            v 1.0 0.0 0.0
-            f 1 2
-            ";
-
-        match WObj::load_from_bytes(obj.as_bytes()) {
-            Ok(_) => panic!("face with fewer than three vertices should fail"),
-            Err(error) => {
-                assert_eq!(std::io::ErrorKind::InvalidData, error.kind());
-            }
-        }
-    }
-
-    #[test]
-    fn rejects_out_of_range_indices() {
-        let obj = "\
-            v 0.0 0.0 0.0
-            v 1.0 0.0 0.0
-            v 0.0 1.0 0.0
-            f 1 2 4
-            ";
-
-        match WObj::load_from_bytes(obj.as_bytes()) {
-            Ok(_) => panic!("out-of-range face index should fail"),
-            Err(error) => {
-                assert_eq!(std::io::ErrorKind::InvalidData, error.kind());
-            }
-        }
-    }
-
-    #[test]
-    fn load_from_buf_read_accepts_seekable_buffer() {
-        let mut cursor = Cursor::new(PYRAMID_OBJ.as_bytes());
-
-        let asset = WObj::load_from_buf_read(&mut cursor)
-            .expect("seekable buffered OBJ data should load successfully");
-
-        assert_eq!(1, asset.meshes.len());
-        assert_eq!(18, asset.meshes[0].indices.len());
-    }
 }

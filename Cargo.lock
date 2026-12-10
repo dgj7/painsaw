@@ -69,7 +69,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
 name = "d1"
-version = "0.0.142"
+version = "0.0.143"
 dependencies = [
  "engine",
 ]
@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "engine"
-version = "0.4.9"
+version = "0.4.10"
 dependencies = [
  "chrono",
  "colored",
