@@ -54,6 +54,8 @@ pub(crate) fn ffp_3d_render_primitive(primitive: &Primitive3D, preparation: impl
 
     ffp_3d_translate(&primitive.orientation);
 
+    gl_disable(GL_TEXTURE_2D);
+
     gl_color_4f(primitive.color.red, primitive.color.green, primitive.color.blue, primitive.color.alpha, );
     gl_polygon_mode(primitive.face.to_u32(), primitive.mode.to_u32());
 
@@ -136,6 +138,7 @@ pub(crate) fn ffp_3d_render_asset(object: &Object3D, asset: &Asset3D) {
 
         gl_end();
 
+        gl_bind_texture(GL_TEXTURE_2D, 0);
         gl_disable(GL_TEXTURE_2D);
     }
 
