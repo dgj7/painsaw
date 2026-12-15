@@ -18,8 +18,8 @@ use crate::support::asset::{
     Asset3DLoader,
     Material,
     Mesh3D,
-    MeshVertex3D,
 };
+use crate::support::asset::mesh::MeshVertex3D;
 use crate::support::color::Color;
 use crate::support::texture::TextureUsage;
 

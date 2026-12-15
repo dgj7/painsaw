@@ -3,9 +3,11 @@
 //!
 
 use engine::geometry::primitive::v3d::Vertex3D;
+use engine::support::asset::{Asset3D, Asset3DLoader};
 use engine::support::color::Color;
-use engine::support::asset::{Asset3D, Asset3DLoader, Material, Mesh3D, MeshVertex3D};
-use engine::support::asset::wobj::WObj;
+use engine::support::asset::loader::wobj::WObj;
+use engine::support::asset::material::Material;
+use engine::support::asset::mesh::{Mesh3D, MeshVertex3D};
 
 pub(super) fn create_3d_pyramid_asset() -> Asset3D {
     let mut asset = WObj::load_from_path("assets/pyramid/pyramid.obj")
