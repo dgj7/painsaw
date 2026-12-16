@@ -136,3 +136,11 @@ pub(super) fn create_3d_concrete_room_asset() -> Asset3D {
     asset.name = String::from("concrete room");
     asset
 }
+
+pub(super) fn create_3d_concrete_column_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/concrete/column.obj")
+        .expect("assets/concrete/column.obj should load successfully");
+    asset.id = 9006;
+    asset.name = String::from("concrete column");
+    asset
+}

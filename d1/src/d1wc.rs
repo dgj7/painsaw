@@ -10,8 +10,8 @@ use engine::support::timing::EngineTiming;
 use engine::window::api::mouse::hide::hide_mouse;
 use engine::WorldController;
 use std::sync::{Arc, Mutex};
-use crate::d1a3d::{create_3d_concrete_floor_asset, create_3d_concrete_room_asset, create_3d_concrete_wall_asset, create_3d_pyramid_asset, create_3d_quad_asset, create_3d_triangle_asset};
-use crate::d1o3d::{create_object_concrete_floor1, create_object_concrete_room1, create_object_concrete_wall1, create_object_pyramid1, create_object_quad1, create_object_triangle1};
+use crate::d1a3d::{create_3d_concrete_column_asset, create_3d_concrete_floor_asset, create_3d_concrete_room_asset, create_3d_concrete_wall_asset, create_3d_pyramid_asset, create_3d_quad_asset, create_3d_triangle_asset};
+use crate::d1o3d::{create_object_concrete_column1, create_object_concrete_column2, create_object_concrete_column3, create_object_concrete_column4, create_object_concrete_column5, create_object_concrete_floor1, create_object_concrete_room1, create_object_concrete_wall1, create_object_pyramid1, create_object_quad1, create_object_triangle1};
 use crate::d1ui::main_menu;
 
 pub static M2D_XY_PURPLE: &str = "1-2d-xy-purple";
@@ -53,6 +53,7 @@ impl WorldController for Demo1 {
         models.g3d.attach_asset(create_3d_concrete_wall_asset());   // asset.id=9003
         models.g3d.attach_asset(create_3d_concrete_floor_asset());  // asset.id=9004
         models.g3d.attach_asset(create_3d_concrete_room_asset());   // asset.id=9005
+        models.g3d.attach_asset(create_3d_concrete_column_asset()); // asset.id=9006
         
         /* create objects, referencing assets */
         models.g3d.attach_object(create_object_triangle1(9000));
@@ -61,6 +62,11 @@ impl WorldController for Demo1 {
         models.g3d.attach_object(create_object_concrete_wall1(9003));
         models.g3d.attach_object(create_object_concrete_floor1(9004));
         models.g3d.attach_object(create_object_concrete_room1(9005));
+        models.g3d.attach_object(create_object_concrete_column1(9006));
+        models.g3d.attach_object(create_object_concrete_column2(9006));
+        models.g3d.attach_object(create_object_concrete_column3(9006));
+        models.g3d.attach_object(create_object_concrete_column4(9006));
+        models.g3d.attach_object(create_object_concrete_column5(9006));
     }
 
     fn update_world_helper(
