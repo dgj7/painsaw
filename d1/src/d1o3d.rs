@@ -69,3 +69,24 @@ pub(super) fn create_object_pyramid1(asset_id: usize) -> Object3D {
         clipping: false,
     }
 }
+
+pub(super) fn create_object_concrete_room1(asset_id: usize) -> Object3D {
+    Object3D {
+        id: 5003,
+        name: Some(String::from("concrete-room-1")),
+
+        transform: OrientationBuilder::new()
+            .with_transform(Matrix4x4::from(
+                Vertex3D::create_x_unit(),
+                Vertex3D::create_y_unit(),
+                Vertex3D::create_z_unit(),
+                Vertex3D::new(0.0, -1.0, -60.0),
+            ))
+            .build(),
+
+        asset_id,
+
+        visible: true,
+        clipping: false,
+    }
+}

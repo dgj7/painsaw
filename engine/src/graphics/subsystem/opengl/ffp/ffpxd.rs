@@ -1,4 +1,5 @@
 use std::ffi::c_void;
+use glcore::{GL_REPEAT, GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T};
 use windows::Win32::Graphics::OpenGL::{GL_NEAREST, GL_RGBA, GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_TEXTURE_MIN_FILTER, GL_UNSIGNED_BYTE};
 use crate::graphics::subsystem::opengl::ffp::api::{gl_bind_texture, gl_gen_textures, gl_tex_image_2d, gl_tex_parameter_i, gl_tex_sub_image_2d};
 use crate::support::texture::Texture;
@@ -19,6 +20,8 @@ pub(crate) fn ffp_initialize_texture(texture: &mut Texture) {
     /* set texture params */
     gl_tex_parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST as i32);
     gl_tex_parameter_i(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST as i32);
+    gl_tex_parameter_i(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT as i32);
+    gl_tex_parameter_i(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT as i32);
 
     /* inform opengl of the texture data; see https://registry.khronos.org/OpenGL-Refpages/gl4/html/glTexImage2D.xhtml */
     gl_tex_image_2d(

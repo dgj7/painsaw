@@ -9,16 +9,6 @@ use engine::support::asset::loader::wobj::WObj;
 use engine::support::asset::material::Material;
 use engine::support::asset::mesh::{Mesh3D, MeshVertex3D};
 
-pub(super) fn create_3d_pyramid_asset() -> Asset3D {
-    let mut asset = WObj::load_from_path("assets/pyramid/pyramid.obj")
-        .expect("assets/pyramid/pyramid.obj should load successfully");
-
-    asset.id = 9002;
-    asset.name = String::from("textured egypt pyramid");
-
-    asset
-}
-
 pub(super) fn create_3d_triangle_asset() -> Asset3D {
     Asset3D {
         id: 9000,
@@ -111,4 +101,22 @@ pub(super) fn create_3d_quad_asset() -> Asset3D {
             },
         ],
     }
+}
+
+pub(super) fn create_3d_pyramid_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/pyramid/pyramid.obj")
+        .expect("assets/pyramid/pyramid.obj should load successfully");
+
+    asset.id = 9002;
+    asset.name = String::from("textured egypt pyramid");
+
+    asset
+}
+
+pub(super) fn create_3d_concrete_room_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/concrete/concrete_room.obj")
+        .expect("assets/concrete/concrete_room.obj should load successfully");
+    asset.id = 9003;
+    asset.name = String::from("concrete room");
+    asset
 }

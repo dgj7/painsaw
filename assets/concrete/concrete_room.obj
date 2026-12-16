@@ -1,0 +1,115 @@
+mtllib concrete_room.mtl
+o concrete_room
+
+# Room size:
+# width  = 40.0, x = -20.0 to 20.0
+# depth  = 40.0, z = -20.0 to 20.0
+# height = 7.5,  y = 0.0 to 7.5
+#
+# Door:
+# centered on front wall, z = 20.0
+# width  = 4.0,  x = -2.0 to 2.0
+# height = 4.0,  y = 0.0 to 4.0
+
+# Floor vertices
+v -20.0 0.0 -20.0
+v  20.0 0.0 -20.0
+v  20.0 0.0  20.0
+v -20.0 0.0  20.0
+
+# Back wall, z = -20, inward-facing normal +Z
+v -20.0 0.0 -20.0
+v  20.0 0.0 -20.0
+v  20.0 7.5 -20.0
+v -20.0 7.5 -20.0
+
+# Front wall left of door, z = 20, inward-facing normal -Z
+v -20.0 0.0 20.0
+v  -2.0 0.0 20.0
+v  -2.0 7.5 20.0
+v -20.0 7.5 20.0
+
+# Front wall right of door, z = 20, inward-facing normal -Z
+v   2.0 0.0 20.0
+v  20.0 0.0 20.0
+v  20.0 7.5 20.0
+v   2.0 7.5 20.0
+
+# Front wall above door, z = 20, inward-facing normal -Z
+v  -2.0 4.0 20.0
+v   2.0 4.0 20.0
+v   2.0 7.5 20.0
+v  -2.0 7.5 20.0
+
+# Left wall, x = -20, inward-facing normal +X
+v -20.0 0.0  20.0
+v -20.0 0.0 -20.0
+v -20.0 7.5 -20.0
+v -20.0 7.5  20.0
+
+# Right wall, x = 20, inward-facing normal -X
+v 20.0 0.0 -20.0
+v 20.0 0.0  20.0
+v 20.0 7.5  20.0
+v 20.0 7.5 -20.0
+
+# Floor UVs, tiled 20x20
+vt 0.0 0.0
+vt 20.0 0.0
+vt 20.0 20.0
+vt 0.0 20.0
+
+# Full wall UVs, tiled 20x3.75
+vt 0.0 0.0
+vt 20.0 0.0
+vt 20.0 3.75
+vt 0.0 3.75
+
+# Front wall left/right door-side UVs, width 18 => 9 repeats, height 7.5 => 3.75 repeats
+vt 0.0 0.0
+vt 9.0 0.0
+vt 9.0 3.75
+vt 0.0 3.75
+
+# Front wall above-door UVs, width 4 => 2 repeats, height 3.5 => 1.75 repeats
+vt 0.0 2.0
+vt 2.0 2.0
+vt 2.0 3.75
+vt 0.0 3.75
+
+# Normals
+vn  0.0 1.0  0.0
+vn  0.0 0.0  1.0
+vn  0.0 0.0 -1.0
+vn  1.0 0.0  0.0
+vn -1.0 0.0  0.0
+
+usemtl concrete_material
+
+# Floor
+f 1/1/1 2/2/1 3/3/1
+f 1/1/1 3/3/1 4/4/1
+
+# Back wall
+f 5/5/2 6/6/2 7/7/2
+f 5/5/2 7/7/2 8/8/2
+
+# Front wall left of door
+f 9/9/3 10/10/3 11/11/3
+f 9/9/3 11/11/3 12/12/3
+
+# Front wall right of door
+f 13/9/3 14/10/3 15/11/3
+f 13/9/3 15/11/3 16/12/3
+
+# Front wall above door
+f 17/13/3 18/14/3 19/15/3
+f 17/13/3 19/15/3 20/16/3
+
+# Left wall
+f 21/5/4 22/6/4 23/7/4
+f 21/5/4 23/7/4 24/8/4
+
+# Right wall
+f 25/5/5 26/6/5 27/7/5
+f 25/5/5 27/7/5 28/8/5
