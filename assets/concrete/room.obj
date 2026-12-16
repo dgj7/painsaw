@@ -1,5 +1,5 @@
-mtllib concrete_room.mtl
-o concrete_room_thick
+mtllib concrete.mtl
+o room
 
 # Thick concrete room
 #

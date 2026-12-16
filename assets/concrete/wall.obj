@@ -1,5 +1,5 @@
-mtllib concrete_wall.mtl
-o concrete_wall
+mtllib concrete.mtl
+o wall
 
 v -5.0 0.0 0.0
 v  5.0 0.0 0.0

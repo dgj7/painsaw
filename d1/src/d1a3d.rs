@@ -113,10 +113,26 @@ pub(super) fn create_3d_pyramid_asset() -> Asset3D {
     asset
 }
 
-pub(super) fn create_3d_concrete_room_asset() -> Asset3D {
-    let mut asset = WObj::load_from_path("assets/concrete/concrete_room.obj")
-        .expect("assets/concrete/concrete_room.obj should load successfully");
+pub(super) fn create_3d_concrete_wall_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/concrete/wall.obj")
+        .expect("assets/concrete/wall.obj should load successfully");
     asset.id = 9003;
+    asset.name = String::from("concrete wall");
+    asset
+}
+
+pub(super) fn create_3d_concrete_floor_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/concrete/floor.obj")
+        .expect("assets/concrete/floor.obj should load successfully");
+    asset.id = 9004;
+    asset.name = String::from("concrete floor");
+    asset   
+}
+
+pub(super) fn create_3d_concrete_room_asset() -> Asset3D {
+    let mut asset = WObj::load_from_path("assets/concrete/room.obj")
+        .expect("assets/concrete/room.obj should load successfully");
+    asset.id = 9005;
     asset.name = String::from("concrete room");
     asset
 }
