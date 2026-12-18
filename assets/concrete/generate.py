@@ -286,14 +286,16 @@ def add_tileable_speckles(height_map, rng):
 def make_height_map(width, height, rng, stains, cracks, seam_blend):
     height_map = [[0.0 for _x in range(width)] for _y in range(height)]
 
+    texture_scale = max(width, height) / 1024.0
+
     layers = [
-        (256, 0.32),
-        (128, 0.24),
-        (64, 0.18),
-        (32, 0.12),
-        (16, 0.08),
-        (8, 0.04),
-        (4, 0.02),
+        (int(256 * texture_scale), 0.32),
+        (int(128 * texture_scale), 0.24),
+        (int(64 * texture_scale), 0.18),
+        (int(32 * texture_scale), 0.12),
+        (int(16 * texture_scale), 0.08),
+        (int(8 * texture_scale), 0.04),
+        (int(4 * texture_scale), 0.02),
     ]
 
     total_weight = 0.0
@@ -587,16 +589,16 @@ def main():
     )
 
     parser.add_argument("--out-dir", default=".", help="Output directory.")
-    parser.add_argument("--width", type=int, default=1024, help="Texture width.")
-    parser.add_argument("--height", type=int, default=1024, help="Texture height.")
+    parser.add_argument("--width", type=int, default=3072, help="Texture width.")
+    parser.add_argument("--height", type=int, default=3072, help="Texture height.")
     parser.add_argument("--seed", type=int, default=None, help="Random seed for repeatable output.")
-    parser.add_argument("--stains", type=int, default=8, help="Number of stains/discoloration patches.")
-    parser.add_argument("--cracks", type=int, default=4, help="Number of random cracks.")
+    parser.add_argument("--stains", type=int, default=17, help="Number of stains/discoloration patches.")
+    parser.add_argument("--cracks", type=int, default=9, help="Number of random cracks.")
     parser.add_argument("--normal-strength", type=float, default=4.0, help="Normal map strength.")
     parser.add_argument(
         "--seam-blend",
         type=int,
-        default=64,
+        default=192,
         help="Number of pixels near each texture edge to softly blend for better tiling.",
     )
     parser.add_argument(
