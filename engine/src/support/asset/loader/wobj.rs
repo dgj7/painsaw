@@ -198,8 +198,10 @@ impl Asset3DLoader for WObj {
 
                                 current_mesh.vertices.push(MeshVertex3D {
                                     position: Vertex3D::new(position[0], position[1], position[2]),
-                                    normal,
                                     tex_coord,
+                                    normal,
+                                    tangent: None,
+                                    bitangent: None,
                                 });
 
                                 current_mesh.vertex_to_index.insert(key, new_index);
@@ -313,6 +315,16 @@ fn load_mtl(
                     if !texture_path.is_empty() {
                         material.diffuse_texture = Some(
                             texture_context.load_texture(texture_path, TextureUsage::Diffuse)?,
+                        );
+                    }
+                }
+            }
+            "map_Bump" | "bump" | "norm" => {
+                if let Some(material) = current_material.as_mut() {
+                    let texture_path = parts.collect::<Vec<&str>>().join(" ");
+                    if !texture_path.is_empty() {
+                        material.normal_texture = Some(
+                            texture_context.load_texture(texture_path, TextureUsage::Normal)?,
                         );
                     }
                 }

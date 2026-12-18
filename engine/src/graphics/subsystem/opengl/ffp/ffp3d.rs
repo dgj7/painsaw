@@ -170,6 +170,9 @@ pub(crate) fn ffp_3d_initialize_textures(g3d: &mut Graph3D) {
                 if let Some(texture) = &mut material.diffuse_texture {
                     ffp_initialize_texture(texture);
                 }
+                if let Some(texture) = &mut material.normal_texture {
+                    ffp_initialize_texture(texture);
+                }
             }
         }
     }
@@ -192,6 +195,13 @@ pub(crate) fn ffp_3d_update_textures(g3d: &mut Graph3D) {
         if let Some(asset) = g3d.assets.get_mut(&object.asset_id) {
             for material in asset.materials.iter_mut() {
                 if let Some(texture) = &mut material.diffuse_texture {
+                    if !texture.initialized {
+                        ffp_initialize_texture(texture);
+                    }
+
+                    ffp_update_texture(texture);
+                }
+                if let Some(texture) = &mut material.normal_texture {
                     if !texture.initialized {
                         ffp_initialize_texture(texture);
                     }

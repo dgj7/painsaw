@@ -20,12 +20,16 @@ pub struct Mesh3D {
 ///
 /// # fields
 /// - **position**: _the vertex itself_
+/// - **tex_coord**: _the texture coordinate, also called a **UV** coordinate; tells the renderer which part of a 2d image/texture should be placed at this vertex_
 /// - **normal**: _directional vector indicating the direction the surface is facing at that vertex/position_
 ///   - **(0,1,0)**: _the surface points upward_
-/// - **tex_coord**: _the texture coordinate, also called a **UV** coordinate; tells the renderer which part of a 2d image/texture should be placed at this vertex_
 ///
 pub struct MeshVertex3D {
     pub position: Vertex3D,
-    pub normal: Option<Vertex3D>,
     pub tex_coord: Option<Vertex2D>,
+
+    /* normals */
+    pub normal: Option<Vertex3D>,
+    pub tangent: Option<Vertex3D>,
+    pub bitangent: Option<Vertex3D>,
 }
