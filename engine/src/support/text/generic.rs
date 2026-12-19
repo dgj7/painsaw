@@ -1,4 +1,4 @@
-use crate::graphics::color::{Color, ColorSelection};
+use crate::support::color::{Color, ColorSelection};
 use crate::support::image::RawImage;
 use crate::support::logger::log;
 use crate::support::logger::log_level::LogLevel;
@@ -2015,7 +2015,7 @@ fn define_low() -> HashMap<char, Vec<u16>> {
 
 #[cfg(test)]
 mod tests {
-    use crate::graphics::color::Color;
+    use crate::support::color::Color;
     use crate::support::text::generic::{create_generic, HEIGHT, WIDTH};
     use crate::support::text::{TextConfig, Typeface};
 

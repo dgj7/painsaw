@@ -23,7 +23,7 @@ pub fn create_engine_config() -> EngineConfig {
             mouse_sensitivity: 0.2,
         },
         MoveConfig {
-            forward_speed: 2.0,
+            forward_speed: 8.0,
             backward_speed: 2.0,
             ..Default::default()
         },

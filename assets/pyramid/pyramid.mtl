@@ -1,0 +1,13 @@
+# Material for assets/pyramid.obj
+# Texture path is resolved relative to this MTL file.
+
+newmtl PyramidEgypt
+
+# White diffuse color lets the texture show without yellow tinting.
+Kd 1.0 1.0 1.0
+
+# Low shininess for a matte stone/sand look.
+Ns 8.0
+
+# Diffuse texture.
+map_Kd pyramid.tga

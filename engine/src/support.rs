@@ -9,4 +9,7 @@ pub mod resource;
 pub(crate) mod stats;
 pub mod text;
 pub mod timing;
-pub(crate) mod id;
+pub mod id;
+pub mod asset;
+pub mod texture;
+pub mod color;

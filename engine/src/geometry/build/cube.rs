@@ -4,7 +4,7 @@ use crate::geometry::primitive::mode::PolygonMode;
 use crate::geometry::primitive::prim3d::Primitive3D;
 use crate::geometry::primitive::v3d::Vertex3D;
 use crate::geometry::primitive::PrimitiveType;
-use crate::graphics::color::Color;
+use crate::support::color::Color;
 
 pub struct CubeBuilder {
     the_orientation: Option<Orientation>,
